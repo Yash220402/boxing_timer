@@ -1,0 +1,13 @@
+{
+  "name": "boxing-timer",
+  "version": "1.0.0",
+  "description": "A large, bold boxing round timer with Material Design styling and light, dark and AMOLED themes.",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron ."
+  },
+  "license": "MIT",
+  "devDependencies": {
+    "electron": "^33.0.0"
+  }
+}

@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark" data-phase="idle">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; script-src 'self'" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Boxing Timer</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app">
+    <header class="top-bar">
+      <div class="brand">
+        <svg class="brand-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 1H9v2h6V1zm-4 13h2V8h-2v6zm8.03-6.61 1.42-1.42c-.43-.51-.9-.99-1.41-1.41l-1.42 1.42A8.962 8.962 0 0 0 12 4c-4.97 0-9 4.03-9 9s4.02 9 9 9 9-4.03 9-9c0-2.12-.74-4.07-1.97-5.61zM12 20c-3.87 0-7-3.13-7-7s3.13-7 7-7 7 3.13 7 7-3.13 7-7 7z"/></svg>
+        <span>Boxing Timer</span>
+      </div>
+
+      <div class="segmented" role="radiogroup" aria-label="Theme">
+        <button class="seg" data-theme-btn="light" role="radio" title="Light theme">
+          <svg viewBox="0 0 24 24"><path d="M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10zM2 13h2a1 1 0 0 0 0-2H2a1 1 0 0 0 0 2zm18 0h2a1 1 0 0 0 0-2h-2a1 1 0 0 0 0 2zM11 2v2a1 1 0 0 0 2 0V2a1 1 0 0 0-2 0zm0 18v2a1 1 0 0 0 2 0v-2a1 1 0 0 0-2 0zM5.99 4.58a1 1 0 0 0-1.41 1.41l1.06 1.06a1 1 0 0 0 1.41-1.41L5.99 4.58zm12.37 12.37a1 1 0 0 0-1.41 1.41l1.06 1.06a1 1 0 0 0 1.41-1.41l-1.06-1.06zm1.06-10.96a1 1 0 0 0-1.41-1.41l-1.06 1.06a1 1 0 0 0 1.41 1.41l1.06-1.06zM7.05 18.36a1 1 0 0 0-1.41-1.41l-1.06 1.06a1 1 0 0 0 1.41 1.41l1.06-1.06z"/></svg>
+          <span>Light</span>
+        </button>
+        <button class="seg" data-theme-btn="dark" role="radio" title="Dark theme">
+          <svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 9 9c0-.46-.04-.92-.1-1.36a5.389 5.389 0 0 1-4.4 2.26 5.403 5.403 0 0 1-3.14-9.8c-.44-.06-.9-.1-1.36-.1z"/></svg>
+          <span>Dark</span>
+        </button>
+        <button class="seg" data-theme-btn="amoled" role="radio" title="AMOLED black theme">
+          <svg viewBox="0 0 24 24"><path d="M17 1.01 7 1c-1.1 0-2 .9-2 2v18c0 1.1.9 2 2 2h10c1.1 0 2-.9 2-2V3c0-1.1-.9-1.99-2-1.99zM17 19H7V5h10v14z"/></svg>
+          <span>AMOLED</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="stage">
+      <div class="status-row">
+        <span class="chip phase-chip" id="phaseLabel">READY</span>
+        <span class="chip round-chip" id="roundLabel">Round 1 / 12</span>
+      </div>
+
+      <div class="timer" id="timer" aria-live="off">03:00</div>
+
+      <div class="progress" aria-hidden="true"><div class="progress-bar" id="progressBar"></div></div>
+      <div class="next-up" id="nextUp">Next: Round 1</div>
+
+      <div class="controls">
+        <button class="fab-ext" id="startBtn">
+          <svg viewBox="0 0 24 24" id="startIcon"><path d="M8 5v14l11-7z"/></svg>
+          <span id="startText">Start</span>
+        </button>
+        <button class="btn-tonal" id="skipBtn" title="Skip to next phase (N)">
+          <svg viewBox="0 0 24 24"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg>
+          <span>Skip</span>
+        </button>
+        <button class="btn-tonal" id="resetBtn" title="Reset (R)">
+          <svg viewBox="0 0 24 24"><path d="M17.65 6.35A7.958 7.958 0 0 0 12 4a8 8 0 1 0 7.73 10h-2.08A5.99 5.99 0 0 1 12 18a6 6 0 1 1 4.24-10.24L13 11h7V4l-2.35 2.35z"/></svg>
+          <span>Reset</span>
+        </button>
+        <button class="btn-icon" id="soundBtn" title="Toggle sound (M)" aria-pressed="true">
+          <svg viewBox="0 0 24 24" id="soundIcon"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 7.97v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg>
+        </button>
+      </div>
+    </main>
+
+    <section class="settings card" id="settings">
+      <div class="settings-head">
+        <h2>Workout</h2>
+        <div class="presets" id="presets"></div>
+      </div>
+      <div class="stepper-grid" id="steppers"></div>
+    </section>
+
+    <footer class="hint">Space start/pause · N skip · R reset · T theme · M sound · F11 fullscreen</footer>
+  </div>
+
+  <script src="renderer.js"></script>
+</body>
+</html>

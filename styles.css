@@ -1,0 +1,353 @@
+/* ---------- Material Design 3 tokens ---------- */
+:root {
+  --radius-xl: 28px;
+  --radius-l: 16px;
+  --radius-full: 999px;
+  --font: "Roboto", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  --font-timer: "Roboto Mono", "JetBrains Mono", "SF Mono", Menlo, Consolas, "DejaVu Sans Mono", "Liberation Mono", monospace;
+
+  --work: #ff5252;
+  --rest: #40c4ff;
+  --prep: #ffd740;
+  --done: #69f0ae;
+}
+
+/* Dark */
+:root[data-theme="dark"] {
+  --bg: #121212;
+  --surface: #1e1e22;
+  --surface-2: #2a2a30;
+  --on-surface: #e6e1e5;
+  --on-surface-var: #a9a5ad;
+  --outline: #49454f;
+  --primary: #d0bcff;
+  --on-primary: #381e72;
+  --primary-container: #4f378b;
+  --on-primary-container: #eaddff;
+  --shadow: 0 2px 6px rgba(0,0,0,.5), 0 8px 24px rgba(0,0,0,.35);
+}
+
+/* Light */
+:root[data-theme="light"] {
+  --bg: #fef7ff;
+  --surface: #ffffff;
+  --surface-2: #f3edf7;
+  --on-surface: #1d1b20;
+  --on-surface-var: #605d66;
+  --outline: #cac4d0;
+  --primary: #6750a4;
+  --on-primary: #ffffff;
+  --primary-container: #eaddff;
+  --on-primary-container: #21005d;
+  --shadow: 0 1px 3px rgba(0,0,0,.2), 0 6px 18px rgba(103,80,164,.15);
+  --work: #d32f2f;
+  --rest: #0277bd;
+  --prep: #b26a00;
+  --done: #00875a;
+}
+
+/* AMOLED: true black */
+:root[data-theme="amoled"] {
+  --bg: #000000;
+  --surface: #000000;
+  --surface-2: #121212;
+  --on-surface: #f2f2f2;
+  --on-surface-var: #9a9a9a;
+  --outline: #2c2c2c;
+  --primary: #d0bcff;
+  --on-primary: #1c0b4a;
+  --primary-container: #2a1b57;
+  --on-primary-container: #eaddff;
+  --shadow: none;
+}
+
+/* Phase accent colour */
+:root[data-phase="idle"]    { --accent: var(--primary); }
+:root[data-phase="prepare"] { --accent: var(--prep); }
+:root[data-phase="round"]   { --accent: var(--work); }
+:root[data-phase="rest"]    { --accent: var(--rest); }
+:root[data-phase="done"]    { --accent: var(--done); }
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body { height: 100%; }
+
+body {
+  font-family: var(--font);
+  background: var(--bg);
+  color: var(--on-surface);
+  overflow: hidden;
+  transition: background-color .3s ease, color .3s ease;
+  user-select: none;
+}
+
+svg { width: 24px; height: 24px; fill: currentColor; flex: none; }
+
+.app {
+  height: 100%;
+  display: grid;
+  grid-template-rows: auto 1fr auto auto;
+  gap: 8px;
+  padding: 12px 24px 8px;
+  position: relative;
+}
+
+/* Soft phase glow behind the timer (disabled on AMOLED so black stays black) */
+.app::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(60% 55% at 50% 42%, color-mix(in srgb, var(--accent) 16%, transparent), transparent 70%);
+  pointer-events: none;
+  transition: background .4s ease;
+}
+:root[data-theme="amoled"] .app::before {
+  background: radial-gradient(55% 45% at 50% 42%, color-mix(in srgb, var(--accent) 9%, transparent), transparent 70%);
+}
+.app > * { position: relative; }
+
+/* ---------- Top app bar ---------- */
+.top-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 56px;
+}
+.brand { display: flex; align-items: center; gap: 12px; font-size: 22px; font-weight: 500; letter-spacing: .1px; }
+.brand-icon { color: var(--accent); width: 28px; height: 28px; transition: color .3s; }
+
+/* Segmented button (theme switcher) */
+.segmented {
+  display: inline-flex;
+  border: 1px solid var(--outline);
+  border-radius: var(--radius-full);
+  overflow: hidden;
+}
+.seg {
+  display: inline-flex; align-items: center; gap: 8px;
+  height: 40px; padding: 0 16px;
+  background: transparent; color: var(--on-surface);
+  border: 0; border-right: 1px solid var(--outline);
+  font: 500 14px var(--font); letter-spacing: .1px;
+  cursor: pointer; position: relative; overflow: hidden;
+  transition: background-color .2s;
+}
+.seg:last-child { border-right: 0; }
+.seg svg { width: 18px; height: 18px; }
+.seg:hover { background: color-mix(in srgb, var(--on-surface) 8%, transparent); }
+.seg.selected { background: var(--primary-container); color: var(--on-primary-container); }
+
+/* ---------- Stage ---------- */
+.stage {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 8px; min-height: 0;
+}
+.status-row { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
+
+.chip {
+  display: inline-flex; align-items: center;
+  height: 36px; padding: 0 18px;
+  border-radius: var(--radius-l);
+  font-size: 15px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase;
+}
+.phase-chip {
+  background: var(--accent);
+  color: #000;
+  transition: background-color .3s;
+}
+:root[data-theme="light"] .phase-chip { color: #fff; }
+.round-chip {
+  background: var(--surface-2);
+  color: var(--on-surface);
+  border: 1px solid var(--outline);
+}
+
+/* ---------- THE TIMER ---------- */
+.timer {
+  font-family: var(--font-timer);
+  font-weight: 900;
+  font-size: min(21vw, 46vh);
+  line-height: .95;
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
+  color: var(--accent);
+  text-align: center;
+  white-space: nowrap;
+  text-shadow: 0 0 40px color-mix(in srgb, var(--accent) 35%, transparent);
+  transition: color .3s ease;
+}
+:root[data-theme="light"] .timer { text-shadow: none; }
+
+/* Last-seconds pulse */
+.timer.warn { animation: pulse 1s ease-in-out infinite; }
+@keyframes pulse { 50% { opacity: .55; } }
+
+.progress {
+  width: min(86%, 1000px); height: 10px;
+  background: var(--surface-2);
+  border-radius: var(--radius-full);
+  overflow: hidden;
+}
+:root[data-theme="amoled"] .progress { background: #1a1a1a; }
+.progress-bar {
+  height: 100%; width: 100%;
+  background: var(--accent);
+  border-radius: var(--radius-full);
+  transform-origin: left center;
+  transition: background-color .3s;
+}
+
+.next-up { font-size: 16px; color: var(--on-surface-var); letter-spacing: .5px; min-height: 22px; }
+
+/* ---------- Buttons ---------- */
+.controls { display: flex; align-items: center; gap: 14px; margin-top: 6px; flex-wrap: wrap; justify-content: center; }
+
+button { font-family: var(--font); }
+
+.fab-ext {
+  display: inline-flex; align-items: center; gap: 12px;
+  height: 72px; padding: 0 40px;
+  background: var(--accent); color: #000;
+  border: 0; border-radius: var(--radius-xl);
+  font-size: 22px; font-weight: 700; letter-spacing: .5px;
+  cursor: pointer; box-shadow: var(--shadow);
+  transition: transform .1s, filter .2s, background-color .3s;
+}
+:root[data-theme="light"] .fab-ext { color: #fff; }
+.fab-ext svg { width: 32px; height: 32px; }
+.fab-ext:hover { filter: brightness(1.1); }
+.fab-ext:active { transform: scale(.97); }
+
+.btn-tonal {
+  display: inline-flex; align-items: center; gap: 8px;
+  height: 56px; padding: 0 24px;
+  background: var(--primary-container); color: var(--on-primary-container);
+  border: 0; border-radius: var(--radius-full);
+  font-size: 16px; font-weight: 500; cursor: pointer;
+  transition: filter .2s, transform .1s;
+}
+.btn-tonal:hover { filter: brightness(1.15); }
+.btn-tonal:active { transform: scale(.97); }
+
+.btn-icon {
+  width: 56px; height: 56px; border-radius: 50%;
+  display: grid; place-items: center;
+  background: transparent; color: var(--on-surface);
+  border: 1px solid var(--outline); cursor: pointer;
+  transition: background-color .2s;
+}
+.btn-icon:hover { background: color-mix(in srgb, var(--on-surface) 8%, transparent); }
+.btn-icon[aria-pressed="false"] { color: var(--on-surface-var); }
+
+button:focus-visible { outline: 3px solid var(--primary); outline-offset: 3px; }
+
+/* ---------- Settings card ---------- */
+.card {
+  background: var(--surface-2);
+  border: 1px solid var(--outline);
+  border-radius: var(--radius-xl);
+  padding: 14px 20px 16px;
+  transition: opacity .2s;
+}
+:root[data-theme="amoled"] .card { background: #0b0b0b; }
+:root[data-theme="light"] .card { box-shadow: var(--shadow); }
+
+.settings.locked .stepper-grid, .settings.locked .presets { opacity: .4; pointer-events: none; }
+
+.settings-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 10px; }
+.settings h2 { font-size: 16px; font-weight: 500; color: var(--on-surface-var); letter-spacing: .5px; text-transform: uppercase; }
+
+.presets { display: flex; gap: 8px; flex-wrap: wrap; }
+.preset {
+  height: 32px; padding: 0 14px;
+  background: transparent; color: var(--on-surface);
+  border: 1px solid var(--outline); border-radius: 8px;
+  font-size: 13px; font-weight: 500; cursor: pointer;
+  transition: background-color .2s;
+}
+.preset:hover { background: color-mix(in srgb, var(--on-surface) 8%, transparent); }
+.preset.selected { background: var(--primary-container); color: var(--on-primary-container); border-color: transparent; }
+
+.stepper-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; }
+.stepper {
+  display: flex; flex-direction: column; align-items: center; gap: 6px;
+  background: var(--surface); border: 1px solid var(--outline);
+  border-radius: var(--radius-l); padding: 10px 8px;
+}
+:root[data-theme="amoled"] .stepper { background: #000; }
+.stepper label { font-size: 12px; color: var(--on-surface-var); letter-spacing: .6px; text-transform: uppercase; }
+.stepper .row { display: flex; align-items: center; gap: 8px; }
+.stepper .val { min-width: 72px; text-align: center; font-size: 26px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.step-btn {
+  width: 36px; height: 36px; border-radius: 50%;
+  border: 0; background: var(--primary-container); color: var(--on-primary-container);
+  font-size: 22px; font-weight: 700; line-height: 1; cursor: pointer;
+  transition: filter .2s, transform .1s;
+}
+.step-btn:hover { filter: brightness(1.2); }
+.step-btn:active { transform: scale(.9); }
+
+.hint { text-align: center; font-size: 12px; color: var(--on-surface-var); padding: 2px 0 0; }
+
+/* ---------- Responsive ---------- */
+@media (max-width: 900px) {
+  .stepper-grid { grid-template-columns: repeat(3, 1fr); }
+  .seg span { display: none; }
+  .seg { padding: 0 14px; }
+}
+@media (max-height: 700px) {
+  .timer { font-size: min(21vw, 40vh); }
+  .settings { padding: 10px 16px 12px; }
+  .stepper .val { font-size: 22px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .timer.warn { animation: none; }
+}
+
+/* ---------- Mobile / touch ---------- */
+html { -webkit-text-size-adjust: 100%; }
+button { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+@media (hover: none) { .hint { display: none; } }
+
+/* Phones in portrait (and any narrow window): single column, scrollable */
+@media (max-width: 600px) {
+  body { overflow-y: auto; }
+  .app {
+    height: auto;
+    min-height: 100vh;
+    min-height: 100dvh;
+    gap: 12px;
+    padding: calc(8px + env(safe-area-inset-top)) calc(12px + env(safe-area-inset-right))
+             calc(12px + env(safe-area-inset-bottom)) calc(12px + env(safe-area-inset-left));
+  }
+  .brand { font-size: 18px; gap: 8px; }
+  .brand-icon { width: 24px; height: 24px; }
+  .seg { height: 44px; padding: 0 14px; }
+
+  .stage { padding: 16px 0 8px; gap: 12px; }
+  .chip { height: 32px; padding: 0 14px; font-size: 13px; letter-spacing: 1px; }
+  .timer { font-size: min(30vw, 34vh); }
+  .progress { width: 100%; height: 12px; }
+
+  .controls { width: 100%; gap: 10px; }
+  .fab-ext { width: 100%; justify-content: center; height: 68px; }
+  .btn-tonal { flex: 1; justify-content: center; height: 52px; padding: 0 16px; }
+  .btn-icon { width: 52px; height: 52px; }
+
+  .card { padding: 12px; border-radius: 20px; }
+  .settings-head { flex-direction: column; align-items: stretch; gap: 10px; }
+  .presets { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none; }
+  .presets::-webkit-scrollbar { display: none; }
+  .preset { flex: none; height: 40px; padding: 0 16px; }
+  .stepper-grid { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  .stepper-grid .stepper:last-child { grid-column: 1 / -1; }
+  .stepper .val { min-width: 64px; font-size: 24px; }
+  .step-btn { width: 44px; height: 44px; }
+}
+
+/* Phones in landscape / very short windows: let the page scroll */
+@media (max-height: 520px) {
+  body { overflow-y: auto; }
+  .app { height: auto; min-height: 100vh; min-height: 100dvh; }
+  .timer { font-size: min(21vw, 46vh); }
+}
